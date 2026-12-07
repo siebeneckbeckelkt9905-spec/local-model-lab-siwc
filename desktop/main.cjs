@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, shell, clipboard } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -9,12 +9,21 @@ const dataDir = portableRoot
 fs.mkdirSync(dataDir, { recursive: true });
 app.setPath('userData', dataDir);
 const lock = app.requestSingleInstanceLock();
-let window, tray, client, loading;
+let window, tray, client, loading, bridge, bridgeLoading;
 if (!lock) app.quit();
 app.on('second-instance', () => { window?.show(); window?.focus(); });
 app.setName('本地模型实验室');
 
 function send(channel, value) { if (window && !window.isDestroyed()) window.webContents.send(channel, value); }
+async function readyBridge() {
+  if (bridge) return bridge;
+  if (!bridgeLoading) bridgeLoading = (async () => {
+    const { ApiBridge } = await import('../dist/bridge.js');
+    const instance = new ApiBridge(dataDir);
+    await instance.init(); bridge = instance; return instance;
+  })().catch((error) => { bridgeLoading = undefined; throw error; });
+  return bridgeLoading;
+}
 async function readyClient() {
   if (client) return client;
   if (!loading) loading = (async () => {
@@ -35,9 +44,9 @@ async function readyClient() {
 }
 function createWindow() {
   Menu.setApplicationMenu(null);
-  window = new BrowserWindow({ width: 900, height: 720, minWidth: 740, minHeight: 580, show: false, backgroundColor: '#f8f6ff', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false } });
+  window = new BrowserWindow({ width: 1000, height: 800, minWidth: 760, minHeight: 620, show: false, backgroundColor: '#f8f6ff', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false } });
   window.once('ready-to-show', () => window.show());
-  window.loadFile(path.join(__dirname, 'index.html')).then(() => { if (!window.isVisible()) window.show(); void readyClient().catch(() => {}); });
+  window.loadFile(path.join(__dirname, 'index.html')).then(() => { if (!window.isVisible()) window.show(); void readyBridge().then((b) => send('bridge-status', b.status())).catch(() => send('bridge-error', '本地服务初始化失败')); });
   window.on('close', (event) => { if (!app.isQuitting) { event.preventDefault(); window.hide(); } });
 }
 function createTray() {
@@ -60,3 +69,12 @@ ipcMain.handle('ask', async (_event, payload) => {
   return { text: result.text, elapsed: Date.now() - start };
 });
 ipcMain.handle('usage', () => shell.openExternal('https://chatgpt.com/settings/usage'));
+ipcMain.handle('bridge-status', async () => (await readyBridge()).status());
+ipcMain.handle('bridge-key', async (_event, value) => (await readyBridge()).setApiKey(value));
+ipcMain.handle('bridge-options', async (_event, value) => (await readyBridge()).setOptions(value));
+ipcMain.handle('bridge-regenerate', async () => (await readyBridge()).regenerateLocalKey());
+ipcMain.handle('bridge-start', async () => (await readyBridge()).start());
+ipcMain.handle('bridge-stop', async () => (await readyBridge()).stop());
+ipcMain.handle('bridge-models', async () => (await readyBridge()).models());
+ipcMain.handle('bridge-test', async (_event, value) => (await readyBridge()).test(value.model, value.message, (delta) => send('bridge-delta', delta)));
+ipcMain.handle('copy', (_event, value) => { if (typeof value !== 'string' || value.length > 1000) throw new Error('无法复制'); clipboard.writeText(value); });

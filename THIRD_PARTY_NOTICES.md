@@ -9,7 +9,7 @@
 | `electron` | MIT | 桌面运行时 |
 | `electron-builder` | MIT | Windows 打包 |
 | `typescript` | Apache-2.0 | 源码编译 |
-| `openai` | Apache-2.0 | DevKit 间接依赖 |
+| `openai` | Apache-2.0 | 官方 OpenAI API SDK；API Bridge 直接依赖，亦为 DevKit 依赖 |
 | `jose` | MIT | DevKit 间接依赖 |
 | `proper-lockfile` | MIT | DevKit 间接依赖 |
 

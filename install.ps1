@@ -9,6 +9,6 @@ git -C .devkit fetch origin $commit
 git -C .devkit checkout --detach $commit
 if ((git -C .devkit rev-parse HEAD).Trim() -ne $commit) { throw 'DevKit 版本校验失败。' }
 npm ci --prefix .devkit
-npm install
+npm ci
 npm run dist:win
-Write-Host '构建完成：release-v0.3.1 中有安装版与便携版。'
+Write-Host '构建完成：release-v0.4.0 中有安装版与便携版。'

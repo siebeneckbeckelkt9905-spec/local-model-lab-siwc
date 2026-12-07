@@ -6,7 +6,7 @@
 
 ## SIWC 服务范围
 
-[官方概览](https://developers.openai.com/siwc/token-sharing-open-source) 针对开源、本地托管应用描述了符合条件的 Responses API 请求。[预览限制](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) 要求特定请求形式和参数。[SIWC 条款](https://openai.com/policies/sign-in-with-chatgpt-terms/)明确要求使用应用自己的名称，并禁止将用户计划提供给其他工具作通用 API 访问。因此公开版本采用独立产品名，只提供应用内直接推理测试，不公开本地代理或凭证。[品牌指南](https://openai.com/brand/)另限制 OpenAI 商标的使用，本项目仅在描述登录和服务来源时提及 ChatGPT。
+[官方概览](https://developers.openai.com/siwc/token-sharing-open-source) 针对开源、本地托管应用描述了符合条件的 Responses API 请求。[预览限制](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) 要求特定请求形式和参数。[SIWC 条款](https://openai.com/policies/sign-in-with-chatgpt-terms/)明确要求使用应用自己的名称，并禁止将用户计划提供给其他工具作通用 API 访问。因此 SIWC 只用于应用内直接推理测试。v0.4.0 的本地 API Bridge 使用用户单独提供的 OpenAI API Key，依据 API 平台独立计费，不使用 SIWC Token 或 ChatGPT 计划额度。[品牌指南](https://openai.com/brand/)另限制 OpenAI 商标的使用，本项目仅在描述登录和服务来源时提及 ChatGPT。
 
 ## 依赖
 
